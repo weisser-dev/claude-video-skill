@@ -10,7 +10,8 @@ name=$ep.$voice
 scripts/own.sh
 export HF_HOME=$PWD/.tts/hf
 # A graphics card makes the voice about ten times faster. local/gpu-run.sh decides if the card may be used right now;
-# if it says no or has to let go, the processor does the work.
+# if it says no or has to let go, the processor goes on with the next scene.
+export TTS_RUN="$$-$(date +%s)"
 gpu() { [ "$engine" = qwen-clone ] && [ -x .tts/qwen-gpu/bin/python ] && [ -x local/gpu-run.sh ] &&
   GPU_FREE=6500 TTS_DEVICE=cuda:0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True local/gpu-run.sh .tts/qwen-gpu/bin/python -W ignore tts/synth.py "$engine" "$voice" "$file"; }
 gpu || tts/run.sh ".tts/${engine%%-*}/bin/python" -W ignore tts/synth.py "$engine" "$voice" "$file"

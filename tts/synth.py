@@ -169,10 +169,18 @@ def load(engine, cfg):
     sys.exit(f"unknown engine {engine}")
 
 
+def save(path, wav, sr, v):
+    """Under its final name a file is always complete, even if the process is killed."""
+    import soundfile as sf
+    tmp = path.with_name("part-" + path.name)
+    sf.write(tmp, wav, sr)
+    alter(tmp, v)
+    tmp.replace(path)
+
+
 def main():
     engine, voice_ids, episodes = sys.argv[1], sys.argv[2].split(","), sys.argv[3:]
     voices = config.voices()
-    import soundfile as sf
     generate, loaded = None, None
     if voice_ids == ["all"]:
         voice_ids = [k for k, v in voices.items() if v["engine"] == engine]
@@ -193,14 +201,22 @@ def main():
         if generate is None or loaded != v.get("model"):
             generate, loaded = load(engine, v), v.get("model")
         out.mkdir(parents=True, exist_ok=True)
+        # TTS_RUN names one render: a second try with the same name goes on after the last complete scene.
+        run, mark = os.environ.get("TTS_RUN"), out / "run.txt"
+        resume = bool(run) and mark.exists() and mark.read_text() == run
         for old in out.glob("*.wav"):
-            if not only or int(old.name.split(".")[0]) in only:
+            if old.name.startswith("part-") or not resume and (not only or int(old.name.split(".")[0]) in only):
                 old.unlink()
+        mark.write_text(run or "")
         # Position of the voice among all voices of this language, for the sampler.
         number = [k for k, x in voices.items() if ep["lang"] in x["langs"]].index(vid) + 1
         start = time.time()
         for i, scene in enumerate(ep["scenes"]):
             if only and i not in only:
+                continue
+            names = [f"{i}.take{t}.wav" for t in range(v["seed"], v["seed"] + v["takes"])] if v.get("takes") else [f"{i}.wav"]
+            if resume and all((out / n).exists() for n in names):
+                print(f"{vid} scene {i}: already there", flush=True)
                 continue
             text = scene.get("tts", scene["say"]).replace("*", "").replace("{n}", number_word(number, ep["lang"]))
             for word, spelling in {**config.pronounce(ep["lang"]), **v.get("pronounce", {}).get(ep["lang"], {})}.items():
@@ -210,13 +226,11 @@ def main():
                 if engine == "qwen-clone" and os.environ.get("TTS_DEVICE", "cpu") != "cpu":
                     wavs, sr = generate([text] * v["takes"], ep["lang"], v, ep["id"])
                     for n, wav in enumerate(wavs):
-                        sf.write(out / f"{i}.take{v['seed'] + n}.wav", wav, sr)
-                        alter(out / f"{i}.take{v['seed'] + n}.wav", v)
+                        save(out / names[n], wav, sr, v)
                     continue
                 for take in range(v["seed"], v["seed"] + v["takes"]):
                     wav, sr = generate(text, ep["lang"], {**v, "seed": take}, ep["id"])
-                    sf.write(out / f"{i}.take{take}.wav", wav, sr)
-                    alter(out / f"{i}.take{take}.wav", v)
+                    save(out / f"{i}.take{take}.wav", wav, sr, v)
                 continue
             # Sampling models sometimes ramble or stop early: retry with the next seed.
             for attempt in range(4):
@@ -225,8 +239,7 @@ def main():
                 if "seed" not in v or 0.6 < ratio < 1.6:
                     break
                 print(f"{vid} scene {i}: {len(wav) / sr:.1f}s does not fit the text, new seed", flush=True)
-            sf.write(out / f"{i}.wav", wav, sr)
-            alter(out / f"{i}.wav", v)
+            save(out / f"{i}.wav", wav, sr, v)
         seconds = round(time.time() - start, 1)
         (out / "gen.json").write_text(json.dumps({"seconds": seconds, "number": number}))
         print(f"{ep['id']} {vid}: {seconds}s", flush=True)
