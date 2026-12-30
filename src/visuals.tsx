@@ -42,10 +42,10 @@ const Counter: React.FC<VisualProps> = ({ accent, mouth, frames, lang, cues, dat
   const n = Math.round(interpolate(f, [3, land], [from, to], { ...clamp, easing: Easing.out(Easing.cubic) }));
   const hit = spring({ frame: f - land, fps: FPS, config: { damping: 9, stiffness: 220 } });
   const done = f >= land;
-  const unit = String(data.unit ?? "€");
+  const unit = String(data.unit ?? "€"), chars = `${Math.max(from, to)}${unit}`.length, size = Math.min(unit.length > 1 ? 310 : 430, 1180 / chars);
   return (
     <>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 640, textAlign: "center", fontFamily: F.sans, fontWeight: 800, fontSize: unit.length > 1 ? 310 : 430, letterSpacing: unit.length > 1 ? -16 : -24, whiteSpace: "nowrap", lineHeight: unit.length > 1 ? 1.35 : 1, color: done ? accent : C.text, transform: `scale(${done ? 0.86 + hit * 0.22 : 0.86})`, textShadow: done ? `0 0 120px ${accent}88` : "none", fontVariantNumeric: "tabular-nums" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 640, textAlign: "center", fontFamily: F.sans, fontWeight: 800, fontSize: size, letterSpacing: -size * 0.053, whiteSpace: "nowrap", lineHeight: unit.length > 1 ? 1.35 : 1, color: done ? accent : C.text, transform: `scale(${done ? 0.86 + hit * 0.22 : 0.86})`, textShadow: done ? `0 0 120px ${accent}88` : "none", fontVariantNumeric: "tabular-nums" }}>
         {lang === "en" && !data.after ? `${unit}${n}` : `${n} ${unit}`}
       </div>
       {done && [...Array(18)].map((_, i) => {

@@ -93,9 +93,10 @@ const Build: React.FC<VisualProps> = (p) => {
           <div key={i} style={{ position: "absolute", left: 70, right: 70, top: 560 + i * 300, height: 270, borderRadius: 32, border: `4px dashed ${C.dim}99` }}>
             <div style={{ ...card(), position: "absolute", inset: -3, borderColor: c, transform: `scale(${s}) rotate(${(1 - s) * (i % 2 ? 8 : -8)}deg)`, display: "flex", alignItems: "center", gap: 44, padding: "0 44px" }}>
               <div style={{ width: 350, height: 190, borderRadius: 22, background: C.bg, position: "relative", overflow: "hidden", display: "flex", alignItems: "center", padding: "0 24px", boxSizing: "border-box" }}>
-                {i === 0 && <div style={{ width: "100%" }}>{[100, 78, 92, 55].map((w, k) => <div key={k} style={{ height: 16, borderRadius: 8, margin: "17px 0", background: k ? C.dim : c, width: `${interpolate(t, [4 + k * 5, 12 + k * 5], [0, w], clamp)}%` }} />)}</div>}
-                {i === 1 && [0, 1, 2].map((k) => { const h = Math.abs(Math.sin((t + k * 6) / 7)); return <div key={k} style={{ position: "absolute", left: 40 + k * 98, bottom: 20 + h * 78, width: 72, height: 72, borderRadius: k === 1 ? 40 : 16, background: k === 1 ? C.text : c, transform: `rotate(${k === 1 ? 0 : t * 4}deg)` }} />; })}
-                {i === 2 && <Wave seed={4} color={c} progress={t / 26} height={140} bars={20} />}
+                {p.data.icons !== true && <div style={{ width: "100%", textAlign: "center", fontFamily: F.sans, fontWeight: 800, fontSize: 150, lineHeight: 1, color: c }}>{i + 1}</div>}
+                {p.data.icons === true && i === 0 && <div style={{ width: "100%" }}>{[100, 78, 92, 55].map((w, k) => <div key={k} style={{ height: 16, borderRadius: 8, margin: "17px 0", background: k ? C.dim : c, width: `${interpolate(t, [4 + k * 5, 12 + k * 5], [0, w], clamp)}%` }} />)}</div>}
+                {p.data.icons === true && i === 1 && [0, 1, 2].map((k) => { const h = Math.abs(Math.sin((t + k * 6) / 7)); return <div key={k} style={{ position: "absolute", left: 40 + k * 98, bottom: 20 + h * 78, width: 72, height: 72, borderRadius: k === 1 ? 40 : 16, background: k === 1 ? C.text : c, transform: `rotate(${k === 1 ? 0 : t * 4}deg)` }} />; })}
+                {p.data.icons === true && i === 2 && <Wave seed={4} color={c} progress={t / 26} height={140} bars={20} />}
               </div>
               <div style={{ fontFamily: F.sans, fontWeight: 800, fontSize: 68, letterSpacing: -2, color: C.text, flex: 1 }}>{label}</div>
               <Check size={76} p={pop(f, at + 15)} color={c} />
@@ -331,7 +332,7 @@ const Ask: React.FC<VisualProps> = (p) => {
       <div style={{ ...card(), position: "absolute", left: 330, right: 60, top: 600, minHeight: 240, borderRadius: "48px 48px 48px 12px", padding: "44px 48px", boxSizing: "border-box", borderColor: accent, fontFamily: F.sans, fontWeight: 800, fontSize: 62, lineHeight: 1.15, letterSpacing: -2, color: C.text, transform: `scale(${pop(f, 0)})`, transformOrigin: "0 100%" }}>{String(p.data.question ?? "")}</div>
       {options.map((label, i) => { const s = pop(f, at + i * 5), glow = pop(f, hit + i * 3, 9); return (
         <div key={i} style={{ ...card(), position: "absolute", left: 70 + (i % 2) * 480, top: 930 + Math.floor(i / 2) * 260, width: 460, height: 236, boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, borderColor: glow > 0.2 ? accent : C.line, transform: `scale(${s * (1 + Math.sin(Math.min(1, glow) * Math.PI) * 0.06)})` }}>
-          <svg width="104" height="104" viewBox="0 0 100 100">{icon(i)}</svg>
+          <svg width="104" height="104" viewBox="0 0 100 100">{p.data.icons === true ? icon(i) : <><circle cx="50" cy="50" r="46" fill={[accent, C.second, C.third, C.text][i % 4]} /><text x="50" y="71" textAnchor="middle" fontFamily={F.sans} fontWeight="800" fontSize="58" fill={C.bg}>{"ABCD"[i % 4]}</text></>}</svg>
           <div style={{ fontFamily: F.sans, fontWeight: 800, fontSize: 44, letterSpacing: -1, color: C.text }}>{label}</div>
         </div>); })}
     </>

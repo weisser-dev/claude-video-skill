@@ -18,7 +18,8 @@
           "Skript",
           "Animation",
           "Ton"
-        ]
+        ],
+        "icons": true
       }
     },
     {
@@ -57,7 +58,8 @@
           "Hell oder dunkel",
           "Name",
           "Maskottchen"
-        ]
+        ],
+        "icons": true
       }
     },
     {

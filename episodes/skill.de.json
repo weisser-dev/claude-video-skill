@@ -18,7 +18,8 @@
           "Skript",
           "Animation",
           "Ton"
-        ]
+        ],
+        "icons": true
       }
     },
     {

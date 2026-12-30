@@ -18,7 +18,8 @@
           "Script",
           "Animation",
           "Sound"
-        ]
+        ],
+        "icons": true
       }
     },
     {
