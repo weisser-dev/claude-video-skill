@@ -1,0 +1,23 @@
+{
+  "id": "intro.en",
+  "lang": "en",
+  "scenes": [
+    {
+      "visual": "hook",
+      "say": "*Claude* built this video!"
+    },
+    {
+      "visual": "counter",
+      "say": "And it costs *zero* dollars extra.",
+      "data": {
+        "from": 99,
+        "to": 0,
+        "unit": "$"
+      }
+    },
+    {
+      "visual": "local",
+      "say": "Even the voice runs *locally,* no cloud needed."
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "id": "skill.en",
+  "lang": "en",
+  "scenes": [
+    {
+      "visual": "timeline",
+      "say": "*No* *human* edited this video."
+    },
+    {
+      "visual": "voiceless",
+      "say": "And my voice? It *doesn't* *exist.*"
+    },
+    {
+      "visual": "build",
+      "say": "Claude wrote the *script,* coded every *animation* and made the *sound.*",
+      "data": {
+        "items": [
+          "Script",
+          "Animation",
+          "Sound"
+        ]
+      }
+    },
+    {
+      "visual": "pc",
+      "say": "It all runs on a perfectly *normal* *PC.*"
+    },
+    {
+      "visual": "prompt",
+      "say": "You just type one sentence: Make a *reel* about your topic.",
+      "data": {
+        "text": "Make a reel about your topic"
+      }
+    },
+    {
+      "visual": "takes",
+      "say": "Then a *local* AI speaks every line *three* *times.*",
+      "data": {
+        "label": "Take"
+      }
+    },
+    {
+      "visual": "judge",
+      "say": "A *second* AI listens and keeps the take that's *easiest* to understand.",
+      "data": {
+        "label": "Take"
+      }
+    },
+    {
+      "visual": "karaoke",
+      "say": "The captions jump along, *word* *by* *word.*",
+      "data": {
+        "words": [
+          "word",
+          "by",
+          "word"
+        ]
+      }
+    },
+    {
+      "visual": "counter",
+      "say": "Extra cost: *zero* *dollars.* All you need is your Claude plan.",
+      "data": {
+        "from": 99,
+        "to": 0,
+        "unit": "$"
+      }
+    },
+    {
+      "visual": "clock",
+      "say": "The *catch?* It takes time. One minute of video keeps the PC busy for about *twenty* minutes.",
+      "data": {
+        "minutes": 20,
+        "unit": "minutes"
+      }
+    },
+    {
+      "visual": "human",
+      "say": "And whether it *sounds* *good* is still up to *you.*"
+    },
+    {
+      "visual": "github",
+      "say": "The code is *open* *source* on *GitHub.*",
+      "data": {
+        "repo": "weisser-dev/claude-video-skill"
+      }
+    },
+    {
+      "visual": "install",
+      "say": "Read the *caption,* paste the command into your *Claude,* and everything sets *itself* *up.*",
+      "data": {
+        "command": "Install the skill github.com/weisser-dev/claude-video-skill and set everything up.",
+        "title": "Caption",
+        "copy": "Copy",
+        "copied": "Copied",
+        "steps": [
+          "Skill",
+          "Voices",
+          "Video"
+        ]
+      }
+    }
+  ]
+}

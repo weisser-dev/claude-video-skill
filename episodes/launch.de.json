@@ -1,0 +1,128 @@
+{
+  "id": "launch.de",
+  "lang": "de",
+  "scenes": [
+    {
+      "visual": "timeline",
+      "say": "Dieses Video hat *kein* *Mensch* geschnitten."
+    },
+    {
+      "visual": "voiceless",
+      "say": "Und meine Stimme? Die *gibt* *es* *gar* *nicht.*"
+    },
+    {
+      "visual": "build",
+      "say": "Claude hat das *Skript* geschrieben, jede *Animation* programmiert und den *Ton* erzeugt.",
+      "data": {
+        "items": [
+          "Skript",
+          "Animation",
+          "Ton"
+        ]
+      }
+    },
+    {
+      "visual": "pc",
+      "say": "Alles läuft auf einem ganz *normalen* *PC.*"
+    },
+    {
+      "visual": "counter",
+      "say": "Zusätzliche Kosten: *null* *Euro.* Du brauchst nur dein Claude-Abo.",
+      "data": {
+        "from": 99,
+        "to": 0,
+        "unit": "€"
+      }
+    },
+    {
+      "visual": "setup",
+      "say": "Das *Einrichten?* Macht *Claude* *selbst.*",
+      "data": {
+        "command": "Installiere den Skill und richte alles ein.",
+        "steps": [
+          "Skill holen",
+          "Stimme laden",
+          "Testvideo rendern"
+        ]
+      },
+      "take": 1
+    },
+    {
+      "visual": "ask",
+      "say": "Es fragt dich nur, wie deine Videos *aussehen* sollen.",
+      "data": {
+        "question": "Wie sollen deine Videos aussehen?",
+        "options": [
+          "Farben",
+          "Hell oder dunkel",
+          "Name",
+          "Maskottchen"
+        ]
+      }
+    },
+    {
+      "visual": "clap",
+      "say": "Sagst du *nichts,* wird alles *orange.*",
+      "theme": "claude-light",
+      "themeAt": "end",
+      "pause": 0.75,
+      "data": {
+        "before": "?",
+        "after": "Standard"
+      }
+    },
+    {
+      "visual": "clap",
+      "say": "*Dunkel* geht natürlich auch.",
+      "theme": "claude",
+      "themeAt": "end",
+      "pause": 0.75,
+      "data": {
+        "before": "Standard",
+        "after": "Dunkel"
+      },
+      "take": 3
+    },
+    {
+      "visual": "clap",
+      "say": "Oder *dein* *eigener* *Look.*",
+      "theme": "own",
+      "themeAt": "end",
+      "pause": 0.75,
+      "data": {
+        "before": "Dunkel",
+        "after": "Dein Look"
+      }
+    },
+    {
+      "visual": "clock",
+      "say": "Der *Haken?* Es dauert. Für eine Minute Video rechnet der PC rund *zwanzig* Minuten.",
+      "data": {
+        "minutes": 20,
+        "unit": "Minuten"
+      }
+    },
+    {
+      "visual": "github",
+      "say": "Der Code ist *Open* *Source* auf *GitHub.*",
+      "data": {
+        "repo": "weisser-dev/claude-video-skill"
+      }
+    },
+    {
+      "visual": "install",
+      "say": "Lies die *Caption,* kopier den Befehl in dein *Claude,* und schon richtet sich *alles* *ein.*",
+      "data": {
+        "command": "Installiere den Skill github.com/weisser-dev/claude-video-skill und richte alles ein.",
+        "title": "Caption",
+        "copy": "Kopieren",
+        "copied": "Kopiert",
+        "steps": [
+          "Skill",
+          "Stimmen",
+          "Video"
+        ]
+      }
+    }
+  ]
+}

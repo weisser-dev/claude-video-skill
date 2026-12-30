@@ -1,0 +1,9 @@
+{
+  "id": "sampler.de",
+  "lang": "de",
+  "scenes": [
+    {
+      "say": "Stimme {n}. Kennst du das? Du willst nur schnell ein Video schneiden, und plötzlich sind drei Stunden weg! Genau das übernimmt jetzt eine künstliche Intelligenz, direkt auf deinem Rechner. Das Ganze ist Open Source auf GitHub, und es kostet dich: null Euro."
+    }
+  ]
+}

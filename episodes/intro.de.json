@@ -1,0 +1,23 @@
+{
+  "id": "intro.de",
+  "lang": "de",
+  "scenes": [
+    {
+      "visual": "hook",
+      "say": "Dieses Video hat *Claude* gebaut!"
+    },
+    {
+      "visual": "counter",
+      "say": "Und es kostet *null* Euro extra.",
+      "data": {
+        "from": 99,
+        "to": 0,
+        "unit": "€"
+      }
+    },
+    {
+      "visual": "local",
+      "say": "Sogar die Stimme läuft *lokal,* ganz ohne Cloud."
+    }
+  ]
+}

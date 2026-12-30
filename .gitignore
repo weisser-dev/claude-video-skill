@@ -1,0 +1,8 @@
+node_modules
+.tts
+out
+public/audio/
+__pycache__/
+AUFTRAG.md
+ERGEBNIS.md
+local

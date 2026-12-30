@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Render one episode with one voice. Usage: scripts/render.sh <episode> [voice]
+# Without a voice, the default for the language of the episode is used ("default_for" in the voice files).
+# Colours, own voices and episodes in local/ win over the public ones.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ep=$1
+read -r voice engine file < <(python3 tts/config.py "$ep" "${2:-}")
+name=$ep.$voice
+export HF_HOME=$PWD/.tts/hf
+tts/run.sh ".tts/${engine%%-*}/bin/python" -W ignore tts/synth.py "$engine" "$voice" "$file"
+TTS_MEM=2G tts/run.sh .tts/kokoro/bin/python -W ignore tts/assemble.py "$ep" "$voice"
+TTS_MEM=4G tts/run.sh npx remotion render src/index.ts Reel "out/$name.raw.mp4" --props="out/props/$name.json" \
+  --codec=h264 --crf=18 --pixel-format=yuv420p --color-space=bt709 --concurrency=4 --log=error
+# Reels are mastered around -14 LUFS; the picture is copied unchanged.
+.tts/ffmpeg -v error -y -i "out/$name.raw.mp4" -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 \
+  -c:a aac -b:a 192k -movflags +faststart "out/$name.mp4"
+rm "out/$name.raw.mp4"
+echo "out/$name.mp4"

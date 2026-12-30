@@ -1,0 +1,9 @@
+{
+  "id": "sampler.en",
+  "lang": "en",
+  "scenes": [
+    {
+      "say": "Voice {n}. You know that feeling? You just want to cut one quick video, and suddenly three hours are gone! Now an artificial intelligence does exactly that, right on your own computer. The whole thing is open source on GitHub, and it costs you: zero dollars."
+    }
+  ]
+}

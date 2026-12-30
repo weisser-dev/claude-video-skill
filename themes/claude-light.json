@@ -1,0 +1,8 @@
+{
+  "extends": "claude",
+  "bg": "#faf9f5",
+  "card": "#ffffff",
+  "line": "#ddd8cb",
+  "text": "#1a1915",
+  "dim": "#8a8579"
+}
