@@ -138,8 +138,10 @@ def load(engine, cfg):
             torch.manual_seed(v["seed"])
             ref, temp = reference(v, lang), v.get("temperature", 0.9)
             # With a transcript the clone also copies the way of speaking, without it only the voice.
+            # "voice_only": ["de"] is needed when the reference speaks another language, else the words get lost.
             transcript = Path(ref + ".txt")
-            mode = {"ref_text": transcript.read_text().strip()} if transcript.exists() else {"x_vector_only_mode": True}
+            full = transcript.exists() and lang not in v.get("voice_only", [])
+            mode = {"ref_text": transcript.read_text().strip()} if full else {"x_vector_only_mode": True}
             wavs, sr = model.generate_voice_clone(
                 text=text, language=LANG_NAMES[lang], ref_audio=ref + ".wav", max_new_tokens=300,
                 temperature=temp, subtalker_temperature=temp, **mode)
@@ -196,7 +198,7 @@ def main():
             if only and i not in only:
                 continue
             text = scene.get("tts", scene["say"]).replace("*", "").replace("{n}", number_word(number, ep["lang"]))
-            for word, spelling in {**config.pronounce(ep["lang"]), **v.get("pronounce", {})}.items():
+            for word, spelling in {**config.pronounce(ep["lang"]), **v.get("pronounce", {}).get(ep["lang"], {})}.items():
                 text = re.sub(rf"\b{re.escape(word)}\b", spelling, text)
             if v.get("takes"):
                 # Several takes per scene, assemble.py keeps the best one.

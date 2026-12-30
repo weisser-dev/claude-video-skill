@@ -61,9 +61,15 @@ What helped when tuning a voice with somebody who listens:
 - That works even for a reference without real words, as long as the transcript spells what is heard.
 - A longer reference (15 s instead of 7 s) was not better and added words that were not in the script.
 
+### One person in two languages
+
+A design description gives a different person per language (speaker similarity 0.76 for the same description and seed). Clone
+both languages from one recording instead. With a reference in another language, `"voice_only": ["de"]` is needed in the
+voice entry: it leaves out the transcript for German. With the transcript the German words were garbled.
+
 ## Pronunciation
 
-`tts/pronounce.json` holds spellings for the voice only; `"pronounce"` of a voice overrides it.
+`tts/pronounce.json` holds spellings for the voice only; `"pronounce": {"de": {...}}` of a voice overrides it.
 The captions keep the normal spelling. The same spelling does not work for every voice. "Claude" (/klɔːd/) checked with a
 phoneme recognizer (`facebook/wav2vec2-lv-60-espeak-cv-ft`):
 
