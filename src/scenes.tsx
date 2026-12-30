@@ -3,12 +3,12 @@ import { Mascot } from "./Mascot";
 import { C, F, FPS, card } from "./theme";
 import type { VisualProps } from "./types";
 
-const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const pop = (f: number, at: number, damping = 13) => (f < at ? 0 : spring({ frame: f - at, fps: FPS, config: { damping, stiffness: 170 } }));
+export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+export const pop = (f: number, at: number, damping = 13) => (f < at ? 0 : spring({ frame: f - at, fps: FPS, config: { damping, stiffness: 170 } }));
 /** Frame of the n-th keyword, or a share of the scene when the script has fewer keywords. */
-const cue = (p: VisualProps, n: number, share: number) => p.cues[n] ?? Math.round(p.frames * share);
+export const cue = (p: VisualProps, n: number, share: number) => p.cues[n] ?? Math.round(p.frames * share);
 /** Stable pseudo random number, so every render looks the same. */
-const rnd = (n: number) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+export const rnd = (n: number) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 
 const Wave: React.FC<{ seed: number; color: string; progress?: number; height?: number; bars?: number }> = ({ seed, color, progress = 1, height = 110, bars = 34 }) => (
   <div style={{ display: "flex", alignItems: "center", gap: 7, height, flex: 1 }}>
@@ -18,7 +18,7 @@ const Wave: React.FC<{ seed: number; color: string; progress?: number; height?: 
   </div>
 );
 
-const Check: React.FC<{ size: number; p: number; color: string }> = ({ size, p, color }) => (
+export const Check: React.FC<{ size: number; p: number; color: string }> = ({ size, p, color }) => (
   <svg width={size} height={size} viewBox="0 0 100 100" style={{ transform: `scale(${p})` }}>
     <circle cx="50" cy="50" r="48" fill={color} /><path d="M27 52l16 16 31-34" fill="none" stroke={C.bg} strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
   </svg>

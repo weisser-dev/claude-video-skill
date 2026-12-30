@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 ep=$1
 read -r voice engine file < <(python3 tts/config.py "$ep" "${2:-}")
 name=$ep.$voice
+scripts/own.sh
 export HF_HOME=$PWD/.tts/hf
 tts/run.sh ".tts/${engine%%-*}/bin/python" -W ignore tts/synth.py "$engine" "$voice" "$file"
 TTS_MEM=2G tts/run.sh .tts/kokoro/bin/python -W ignore tts/assemble.py "$ep" "$voice"

@@ -95,7 +95,7 @@ def main():
         sf.write(ROOT / f"public/audio/{name}.wav", x, SR)
         (ROOT / f"out/props/{name}.json").write_text(json.dumps({
             "id": ep["id"], "lang": ep["lang"], "audio": f"audio/{name}.wav", "duration": round(len(x) / SR, 3),
-            "handle": ep.get("handle"), "theme": config.theme(), "mouth": [round(float(m), 2) for m in mouth], "scenes": scenes}, ensure_ascii=False))
+            "handle": ep.get("handle"), "series": ep.get("series"), "theme": config.theme(), "mouth": [round(float(m), 2) for m in mouth], "scenes": scenes}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

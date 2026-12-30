@@ -39,7 +39,8 @@ and need only the values that differ, for example:
 Text on the accent colour is drawn in `bg`, so check that both contrast well. Look at a frame before a long render.
 
 `local/` is ignored by git and always wins over the public files: `theme.json`, `voices.json` with `voices/`,
-`pronounce.json`, `episodes/`. It can be a private repository of its own, cloned into that folder.
+`pronounce.json`, `episodes/`, and `visuals.tsx` for own animations (exports `own`, a record like `visuals` in
+`src/visuals.tsx`; `scripts/own.sh` connects it, `scripts/render.sh` calls that itself). It can be a private repository of its own, cloned into that folder.
 
 ## Steps
 
@@ -51,13 +52,14 @@ Text on the accent colour is drawn in `bg`, so check that both contrast well. Lo
    - `say`: the spoken sentence. `*word*` puts the keyword into the accent box. Most visuals react on the frame it is spoken (`cues`).
    - `tts`: optional, other spelling for the voice only (abbreviations, names).
    - `visual`: a component from `src/visuals.tsx` or `src/scenes.tsx`; `data`: its settings. `episodes/skill.en.json` uses most of them.
+   Optional for the whole episode: `"series": "AI News"` shows the name of a series as a badge above the captions.
 3. **Picture.** Keep the style: grid background, one accent colour, captions on top, the clapperboard mascot "Klip"
    (`src/theme.ts`, `src/Captions.tsx`, `src/Mascot.tsx`). Take colours only from `C`, never write them into a visual.
    Write a new visual for a sentence when none fits. It shows the noun of the sentence, moves the
    whole time and stays between y = 500 and y = 1450. Never copy a character, logo or layout from a reference.
 4. **Render.** `scripts/render.sh <episode> [voice]` writes `out/<episode>.<voice>.mp4`.
 5. **Check, always.** Look at one frame per scene:
-   `npx remotion bundle src/index.ts --out-dir .tts/bundle`, then
+   `scripts/own.sh && npx remotion bundle src/index.ts --out-dir .tts/bundle`, then
    `node scripts/stills.mjs out/props/<episode>.<voice>.json out/stills 0.4 0.9` (shares of each scene).
    To speak single scenes again: `SCENES=3,7 scripts/render.sh <episode>` (counted from 0).
    Whisper cannot hear a wrong "Claude" (it also writes "Claude" for "klout"), so ask the user to listen for names.

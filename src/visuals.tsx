@@ -1,6 +1,7 @@
 import { interpolate, spring, useCurrentFrame, Easing } from "remotion";
 import { C, F, FPS, card } from "./theme";
 import { Mascot } from "./Mascot";
+import { own } from "./own";
 import { scenes } from "./scenes";
 import type { VisualProps } from "./types";
 
@@ -44,8 +45,8 @@ const Counter: React.FC<VisualProps> = ({ accent, mouth, frames, lang, cues, dat
   const unit = String(data.unit ?? "€");
   return (
     <>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 640, textAlign: "center", fontFamily: F.sans, fontWeight: 800, fontSize: 430, letterSpacing: -24, lineHeight: 1, color: done ? accent : C.text, transform: `scale(${done ? 0.86 + hit * 0.22 : 0.86})`, textShadow: done ? `0 0 120px ${accent}88` : "none", fontVariantNumeric: "tabular-nums" }}>
-        {lang === "en" ? `${unit}${n}` : `${n} ${unit}`}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 640, textAlign: "center", fontFamily: F.sans, fontWeight: 800, fontSize: unit.length > 1 ? 310 : 430, letterSpacing: unit.length > 1 ? -16 : -24, whiteSpace: "nowrap", lineHeight: unit.length > 1 ? 1.35 : 1, color: done ? accent : C.text, transform: `scale(${done ? 0.86 + hit * 0.22 : 0.86})`, textShadow: done ? `0 0 120px ${accent}88` : "none", fontVariantNumeric: "tabular-nums" }}>
+        {lang === "en" && !data.after ? `${unit}${n}` : `${n} ${unit}`}
       </div>
       {done && [...Array(18)].map((_, i) => {
         const a = (i / 18) * Math.PI * 2, d = (1 - Math.exp(-(f - land) / 7)) * (330 + (i % 3) * 90);
@@ -83,4 +84,4 @@ const Local: React.FC<VisualProps> = ({ accent, mouth, mouthAll, from, frames, d
   );
 };
 
-export const visuals: Record<string, React.FC<VisualProps>> = { hook: Hook, counter: Counter, local: Local, ...scenes };
+export const visuals: Record<string, React.FC<VisualProps>> = { hook: Hook, counter: Counter, local: Local, ...scenes, ...own };

@@ -53,6 +53,7 @@ const Picture: React.FC<ReelProps> = (props) => {
         return <Sequence key={i} from={from} durationInFrames={frames}><Scene from={from} frames={frames} props={props} index={i} /></Sequence>;
       })}
       <Captions words={props.scenes.flatMap((s) => s.words)} accent={C.accent} />
+      {props.series && <div style={{ position: "absolute", top: 176, width: "100%", display: "flex", justifyContent: "center" }}><span style={{ fontFamily: F.sans, fontWeight: 800, fontSize: 36, letterSpacing: -0.5, color: C.accent, background: C.card, border: `2px solid ${C.accent}66`, borderRadius: 40, padding: "12px 32px" }}>{props.series}</span></div>}
       {handle && <div style={{ position: "absolute", bottom: 390, width: "100%", textAlign: "center", fontFamily: F.sans, fontWeight: 500, fontSize: 32, color: C.dim }}>{handle}</div>}
     </AbsoluteFill>
   );

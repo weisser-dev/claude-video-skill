@@ -9,6 +9,8 @@ export type ReelProps = {
   audio: string;
   duration: number;
   handle?: string;
+  /** Name of the series, shown as a badge above the picture. */
+  series?: string;
   theme?: Partial<Theme>;
   /** Loudness 0-1 per video frame, moves the mascot's mouth. */
   mouth: number[];

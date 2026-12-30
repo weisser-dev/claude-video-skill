@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "check": "tsc --noEmit",
+    "check": "scripts/own.sh && tsc --noEmit",
     "studio": "remotion studio src/index.ts"
   },
   "dependencies": {
