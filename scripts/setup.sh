@@ -2,6 +2,7 @@
 # Local setup: everything lands in .tts/ and node_modules/, nothing system-wide.
 # Usage: scripts/setup.sh                                       the approved voices (Qwen)
 #        scripts/setup.sh qwen kokoro pocket chatterbox         all engines, only to compare voices
+#        scripts/setup.sh qwen qwen-gpu                         additionally the voice on an NVIDIA card
 # Needs Linux or macOS, python3 with venv, Node 20+.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -28,6 +29,9 @@ for engine in "${@:-qwen}"; do
     qwen)
       venv qwen; pip qwen torch torchaudio --index-url $CPU
       pip qwen qwen-tts soundfile ;;
+    qwen-gpu)  # NVIDIA card with 8 GB, about ten times faster; used through local/gpu-run.sh
+      venv qwen-gpu; pip qwen-gpu torch torchaudio --index-url https://download.pytorch.org/whl/cu126
+      pip qwen-gpu qwen-tts soundfile ;;
     chatterbox)
       venv chatterbox; pip chatterbox torch==2.6.0 torchaudio==2.6.0 --index-url $CPU
       pip chatterbox chatterbox-tts 'setuptools<81'  # needs pkg_resources

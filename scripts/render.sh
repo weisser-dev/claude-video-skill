@@ -9,7 +9,11 @@ read -r voice engine file < <(python3 tts/config.py "$ep" "${2:-}")
 name=$ep.$voice
 scripts/own.sh
 export HF_HOME=$PWD/.tts/hf
-tts/run.sh ".tts/${engine%%-*}/bin/python" -W ignore tts/synth.py "$engine" "$voice" "$file"
+# A graphics card makes the voice about ten times faster. local/gpu-run.sh decides if the card may be used right now;
+# if it says no or has to let go, the processor does the work.
+gpu() { [ "$engine" = qwen-clone ] && [ -x .tts/qwen-gpu/bin/python ] && [ -x local/gpu-run.sh ] &&
+  GPU_FREE=6500 TTS_DEVICE=cuda:0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True local/gpu-run.sh .tts/qwen-gpu/bin/python -W ignore tts/synth.py "$engine" "$voice" "$file"; }
+gpu || tts/run.sh ".tts/${engine%%-*}/bin/python" -W ignore tts/synth.py "$engine" "$voice" "$file"
 TTS_MEM=2G tts/run.sh .tts/kokoro/bin/python -W ignore tts/assemble.py "$ep" "$voice"
 TTS_MEM=4G tts/run.sh npx remotion render src/index.ts Reel "out/$name.raw.mp4" --props="out/props/$name.json" \
   --codec=h264 --crf=18 --pixel-format=yuv420p --color-space=bt709 --concurrency=4 --log=error

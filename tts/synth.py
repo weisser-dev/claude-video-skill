@@ -132,7 +132,8 @@ def load(engine, cfg):
         from qwen_tts import Qwen3TTSModel
         # The small model fits into memory as float32, so it needs no tricks.
         model = Qwen3TTSModel.from_pretrained(
-            "Qwen/Qwen3-TTS-12Hz-0.6B-Base", device_map="cpu", dtype=torch.float32)
+            "Qwen/Qwen3-TTS-12Hz-0.6B-Base", device_map=os.environ.get("TTS_DEVICE", "cpu"), dtype=torch.float32)
+        prompts = {}
 
         def clone(text, lang, v, ep):
             torch.manual_seed(v["seed"])
@@ -142,10 +143,14 @@ def load(engine, cfg):
             transcript = Path(ref + ".txt")
             full = transcript.exists() and lang not in v.get("voice_only", [])
             mode = {"ref_text": transcript.read_text().strip()} if full else {"x_vector_only_mode": True}
+            if (ref, full) not in prompts:
+                prompts[ref, full] = model.create_voice_clone_prompt(ref_audio=ref + ".wav", **mode)
+            several = isinstance(text, list)  # several takes at once, only worth it on a graphics card
             wavs, sr = model.generate_voice_clone(
-                text=text, language=LANG_NAMES[lang], ref_audio=ref + ".wav", max_new_tokens=300,
-                temperature=temp, subtalker_temperature=temp, **mode)
-            return wavs[0], sr
+                text=text, language=[LANG_NAMES[lang]] * len(text) if several else LANG_NAMES[lang],
+                voice_clone_prompt=prompts[ref, full], max_new_tokens=300,
+                temperature=temp, subtalker_temperature=temp)
+            return (wavs if several else wavs[0]), sr
         return clone
 
     if engine == "chatterbox":
@@ -202,6 +207,12 @@ def main():
                 text = re.sub(rf"\b{re.escape(word)}\b", spelling, text)
             if v.get("takes"):
                 # Several takes per scene, assemble.py keeps the best one.
+                if engine == "qwen-clone" and os.environ.get("TTS_DEVICE", "cpu") != "cpu":
+                    wavs, sr = generate([text] * v["takes"], ep["lang"], v, ep["id"])
+                    for n, wav in enumerate(wavs):
+                        sf.write(out / f"{i}.take{v['seed'] + n}.wav", wav, sr)
+                        alter(out / f"{i}.take{v['seed'] + n}.wav", v)
+                    continue
                 for take in range(v["seed"], v["seed"] + v["takes"]):
                     wav, sr = generate(text, ep["lang"], {**v, "seed": take}, ep["id"])
                     sf.write(out / f"{i}.take{take}.wav", wav, sr)
