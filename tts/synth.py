@@ -210,6 +210,8 @@ def main():
         mark.write_text(run or "")
         # Position of the voice among all voices of this language, for the sampler.
         number = [k for k, x in voices.items() if ep["lang"] in x["langs"]].index(vid) + 1
+        # SEED_OFFSET: speak differently than last time, for a scene that came out wrong. File names stay the same.
+        offset = int(os.environ.get("SEED_OFFSET") or 0)
         start = time.time()
         for i, scene in enumerate(ep["scenes"]):
             if only and i not in only:
@@ -224,17 +226,17 @@ def main():
             if v.get("takes"):
                 # Several takes per scene, assemble.py keeps the best one.
                 if engine == "qwen-clone" and os.environ.get("TTS_DEVICE", "cpu") != "cpu":
-                    wavs, sr = generate([text] * v["takes"], ep["lang"], v, ep["id"])
+                    wavs, sr = generate([text] * v["takes"], ep["lang"], {**v, "seed": v["seed"] + offset}, ep["id"])
                     for n, wav in enumerate(wavs):
                         save(out / names[n], wav, sr, v)
                     continue
                 for take in range(v["seed"], v["seed"] + v["takes"]):
-                    wav, sr = generate(text, ep["lang"], {**v, "seed": take}, ep["id"])
+                    wav, sr = generate(text, ep["lang"], {**v, "seed": take + offset}, ep["id"])
                     save(out / f"{i}.take{take}.wav", wav, sr, v)
                 continue
             # Sampling models sometimes ramble or stop early: retry with the next seed.
             for attempt in range(4):
-                wav, sr = generate(text, ep["lang"], {**v, "seed": v.get("seed", 0) + attempt}, ep["id"])
+                wav, sr = generate(text, ep["lang"], {**v, "seed": v.get("seed", 0) + attempt + offset}, ep["id"])
                 ratio = len(wav) / sr / (0.6 + len(text) / 15)  # about 15 characters per second
                 if "seed" not in v or 0.6 < ratio < 1.6:
                     break

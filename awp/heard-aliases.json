@@ -1,0 +1,52 @@
+{
+ "de": {
+  "ARC": [
+   "ark",
+   "arg"
+  ],
+  "Vals": [
+   "wals",
+   "wels",
+   "wäls"
+  ],
+  "Clawdbot": [
+   "claude bot"
+  ],
+  "Moltbot": [
+   "muld boot"
+  ],
+  "Anthropic": [
+   "an tropic",
+   "anthropik"
+  ],
+  "DeepSeek": [
+   "diepsik"
+  ]
+ },
+ "en": {
+  "ARC": [
+   "ark"
+  ],
+  "Clawdbot": [
+   "claude bot"
+  ],
+  "Moltbot": [
+   "molte bot"
+  ],
+  "Anthropic": [
+   "anthropics"
+  ],
+  "Codex": [
+   "codecs"
+  ],
+  "organisations": [
+   "organizations"
+  ],
+  "AGI": [
+   "egi"
+  ],
+  "Kimi": [
+   "kimmy"
+  ]
+ }
+}

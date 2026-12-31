@@ -42,6 +42,35 @@ Text on the accent colour is drawn in `bg`, so check that both contrast well. Lo
 `pronounce.json`, `episodes/`, and `visuals.tsx` for own animations (exports `own`, a record like `visuals` in
 `src/visuals.tsx`; `scripts/own.sh` connects it, `scripts/render.sh` calls that itself). It can be a private repository of its own, cloned into that folder.
 
+## Pipeline: every reel goes through it
+
+Idea, router (which series, or in-between video), research agent of the series, script, **gate 1**, voice and picture,
+**gate 2** (Whisper hears every sentence), test viewer, the owner's review (approve or reject with notes), release in
+order. "Make a reel about ..." means this whole pipeline. With a Reel Studio running, hand the idea to it and do not
+redo its steps by hand.
+
+- **Series profile** (`local/series/<name>.json`): `series` (name, `null` for in-between videos), `research`
+  (`strategy`, `sources`, `filter`), `script` (rules), `design` (which animations, what they show), `length` (seconds).
+  Voices and theme are the same for all series: they are what people recognise.
+- **Test viewer**: scores 0 to 100. Below 20 the video is written anew, 20 to 60 the weak scenes are fixed, above 60
+  it goes to the owner. After 3 attempts the owner decides.
+- **Review**: rejecting needs a note, per scene or for the whole video. Notes are kept and given to the writer of
+  later videos.
+- **Release order**: in a series, episode 8 can be approved only when 6 and 7 are approved and published. Videos without
+  a series have their own queue, at most 2 a day per channel.
+- **Copycat**: a link gives the topic only. Own research, text and pictures; note the source in the audit, not in the video.
+
+ Never skip a gate, never render
+after a failed gate 1, never hand over a video that failed gate 2. Fix the reason and run the gate again. The pipeline
+is described in `awp/reel-studio.awp.yaml`; `awp/README.md` lists what the gates check and where they end.
+
+```bash
+python3 scripts/gate.py script draft.json --report audit/gate1.json          # before step 4
+.tts/kokoro/bin/python scripts/gate.py video <episode> <voice> --report audit/gate2.json   # after step 4
+```
+
+Keep the reports and note per step the time and the model. Nothing is published without the owner's word.
+
 ## Steps
 
 1. **Script.** Read `docs/templates.md`, then write 8-14 short sentences. The first one is the hook and starts at
