@@ -54,7 +54,7 @@ def sound(text):
 
 def seconds(scenes):
     """Same estimate as the studio (about 10 % accurate)."""
-    return round(sum(len(s["say"].replace("*", "")) / 15.5 + 0.35 + s.get("pause", 0) for s in scenes))
+    return round(sum(len(s["say"].replace("*", "")) / 15.5 + 0.6 + s.get("pause", 0) for s in scenes))
 
 
 REVIEW = {"type": "object", "additionalProperties": False, "required": ["findings"], "properties": {"findings": {

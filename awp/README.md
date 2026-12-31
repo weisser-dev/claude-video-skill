@@ -29,6 +29,12 @@ scripts/render.sh <episode> [voice]
 `draft.json`: `{"episodes": {"de": [scene], "en": [scene]}, "claims": [{"claim", "source"}], "captions": {}, "target": [60, 115]}`.
 Write a run report next to the gate reports: steps, times, model per step, gate results.
 
+## Instructions of the agents
+
+`agents/<id>.md` holds the rules of each agent and says how notes of the owner become rules. The studio puts the files of router,
+researcher, author, reviewer (its own fact check), storyboard and viewer into their prompts. The second model in
+`gate.py` still has its own short prompt. That a model gets a rule does not prove that it follows it.
+
 ## Enforced by the studio, not by the gates
 
 | | Where | Limit |
