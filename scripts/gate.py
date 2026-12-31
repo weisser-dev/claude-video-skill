@@ -278,7 +278,10 @@ def video(args):
         close.append(shots / f"close-{k // 3}.jpg")
         subprocess.run([FFMPEG, "-v", "error", "-y", "-start_number", str(k), "-i", str(shots / "%02d.png"), "-vf",
                         "scale=540:960,tile=3x1:padding=8:color=white", "-frames:v", "1", "-q:v", "3", str(close[-1])], check=True)
-    review(gate, args, "second model looks at one still per scene", f"""The images show one still per scene of a finished vertical video, {n} scenes in order, three per image from left to right (empty white cells are unused).
+    if args.sound_only:
+        gate.check("second model not asked: only the sound was made again", True)
+    else:
+        review(gate, args, "second model looks at one still per scene", f"""The images show one still per scene of a finished vertical video, {n} scenes in order, three per image from left to right (empty white cells are unused).
 Captions on top show only the last words of the sentence, that is intended. The cartoon mascot is intended. A stamp
 across a claim that the video calls wrong is intended.
 Look at every still on its own. A headline that wraps onto a second line often runs into the box below it.
@@ -298,6 +301,7 @@ def main():
     p.add_argument("--author", default="Claude")
     p.add_argument("--previous", help="JSON list of blockers from earlier rounds of this script")
     p.add_argument("--self-review", action="store_true")
+    p.add_argument("--sound-only", action="store_true", help="only the voice was made again: the second model does not look at the pictures")
     args = p.parse_args()
     args.episode = args.input
     (script if args.gate == "script" else video)(args)

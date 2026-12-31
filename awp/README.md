@@ -4,6 +4,10 @@
 router, research, script, **gate 1**, voice and picture, **gate 2**, test viewer, owner review, release in order.
 Check it with `npx @agenticworkflowprotocol/validator validate --strict awp/reel-studio.awp.yaml`.
 
+`reel-rejection.awp.yaml` describes what a rejection starts: a first step chooses between the whole pipeline and the
+short way, `reel-sound-fix.awp.yaml`, that only speaks the wrongly pronounced sentences again
+(`gate.py video ... --sound-only`).
+
 ## The gates
 
 `scripts/gate.py` exits with 0 (passed), 1 (failed) or 2 (could not run). Anything but 0 stops the run and the report
