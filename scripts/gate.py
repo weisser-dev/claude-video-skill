@@ -65,6 +65,8 @@ REVIEW = {"type": "object", "additionalProperties": False, "required": ["finding
                                               "where": {"type": "string"}, "problem": {"type": "string"}}}}}}
 
 
+# "the next one" counts nothing; "one million" or "one percent" does.
+PRONOUN_ONE = r"(?i)\bone\b(?!\s+(?:hundred|thousand|million|billion|percent|in\b|out of\b))"
 OWNER = "Vorgabe des Auftraggebers"  # a claim the owner made themself, as the writer marks it
 CODEX_MODEL = os.environ.get("GATE_CODEX_MODEL", "gpt-6.2-sol")  # good enough for a review, far below the largest one
 CLAUDE_MODEL = os.environ.get("GATE_CLAUDE_MODEL", "sonnet")  # the studio writes with opus
@@ -158,7 +160,7 @@ def script(args):
         missing = [n for n in names if squash(n) not in known_names]
         gate.check(f"{lang}: every model name has a claim", not missing, missing)
         # Numbers in what is said. The year of the recap itself needs no source.
-        said = {t for s in scenes if s.get("visual") != "countdown" for t in tokens(re.sub(MODEL_NAMES, " ", s["say"].replace("*", ""))) if t.isdigit()}
+        said = {t for s in scenes if s.get("visual") != "countdown" for t in tokens(re.sub(PRONOUN_ONE, " ", re.sub(MODEL_NAMES, " ", s["say"].replace("*", "")))) if t.isdigit()}
         missing = sorted(said - known_numbers - {str(time.localtime().tm_year)}, key=int)
         gate.check(f"{lang}: every spoken number has a claim", not missing, missing)
         first = scenes[0]["say"]
