@@ -2,7 +2,7 @@
 """Turn the takes of one voice into the final audio track and the Remotion props.
 
 Usage: assemble.py <episode-id> <voice>[,<voice>...]   (run with .tts/kokoro/bin/python)
-Trims every scene, joins them with a short breath, aligns the words with Whisper
+Trims every scene, gives every sentence end a clear pause, aligns the words with Whisper
 and writes public/audio/<episode>.<voice>.wav and out/props/<episode>.<voice>.json.
 """
 import json, sys
@@ -11,7 +11,46 @@ import numpy as np, soundfile as sf
 import config
 from sampler import ROOT, SR, load_clean, wer, words
 
-GAP, FPS = 0.16, 30  # seconds between two scenes
+FPS = 30
+# Seconds of silence. A sentence that ends must not sound like it goes on, so its pause is longer than a comma
+# (0.2 to 0.3 s) and the same everywhere. QUESTION: the viewer needs a moment to think.
+SENTENCE, QUESTION, OTHER = 0.55, 0.7, 0.3
+EDGE = 1 / 20 + 1 / 8  # what load_clean leaves before and after a take
+
+
+def pause(word, inside=False):
+    """Silence wanted after this word, or 0 where no sentence ends. "30." is a date, not an end."""
+    word = word.replace("*", "").rstrip("\"“”»«')")
+    if word.endswith("?"):
+        return SENTENCE if inside else QUESTION
+    if word.endswith((".", "!", "…")) and not word[:-1].isdigit():
+        return SENTENCE
+    return 0 if inside else OTHER
+
+
+def breathe(x, plain, times):
+    """Lengthen pauses that are too short between two sentences of one take. Cuts only where it is quiet."""
+    h, out, last, shift, moved = SR // 100, [], 0, 0.0, []
+    level = np.array([np.sqrt(np.mean(x[k:k + h] ** 2)) for k in range(0, len(x) - h + 1, h)])
+    quiet = level < max(0.012, 0.04 * float(np.percentile(level, 95)))
+    for i, (a, b) in enumerate(times):
+        moved.append((a + shift, b + shift))
+        want = pause(plain[i], True) if i + 1 < len(plain) and plain[i + 1].lstrip("\"„“»«'")[:1].isupper() else 0
+        if not want:
+            continue
+        # The longest quiet stretch around the word border Whisper found.
+        lo, hi = max(int((b - 0.3) * 100), last // h + 1), min(int((times[i + 1][0] + 0.3) * 100), len(quiet))
+        run, best = 0, (0, 0)
+        for k in range(lo, hi):
+            run = run + 1 if quiet[k] else 0
+            best = max(best, (run, k + 1))
+        have, stop = best
+        if have < 3 or have / 100 >= want:  # no real gap to cut in, or already long enough
+            continue
+        cut, add = (stop - have // 2) * h, want - have / 100
+        out += [x[last:cut], np.zeros(int(add * SR), np.float32)]
+        last, shift = cut, shift + int(add * SR) / SR
+    return np.concatenate(out + [x[last:]]), moved
 
 
 def spoken(text):
@@ -72,17 +111,18 @@ def main():
             # *word* in the script marks the keyword of the caption.
             script = scene["say"].split()
             plain = [w.replace("*", "") for w in script]
-            end = t + len(x) / SR
-            times = align(plain, heard, t, end)
+            x, times = breathe(x, plain, align(plain, heard, 0.0, len(x) / SR))
+            end, gap = t + len(x) / SR, max(0.0, pause(plain[-1]) - EDGE) + scene.get("pause", 0)
+            times = [(t + a, t + b) for a, b in times]
             scenes.append({"visual": scene["visual"], "data": scene.get("data", {}), "start": round(t, 3),
-                           "end": round(end + GAP + scene.get("pause", 0), 3),
+                           "end": round(end + gap, 3),
                            "words": [{"text": p, "start": round(a, 3), "end": round(b, 3), "key": "*" in w}
                                      for w, p, (a, b) in zip(script, plain, times)]})
             if scene.get("theme"):
                 # The look changes on this keyword ("end": after the last word) and stays until the next change.
                 scenes[-1].update(theme=config.theme(scene["theme"]), themeAt=scene.get("themeAt", 0))
-            track += [x, np.zeros(int((GAP + scene.get("pause", 0)) * SR), np.float32)]
-            t = end + GAP + scene.get("pause", 0)
+            track += [x, np.zeros(int(gap * SR), np.float32)]
+            t = end + gap
         track.append(np.zeros(int(0.4 * SR), np.float32))
         scenes[-1]["end"] = round(t + 0.4, 3)
         x = np.concatenate(track)
