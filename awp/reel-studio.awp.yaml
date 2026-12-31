@@ -9,7 +9,7 @@ kind: Workflow
 metadata:
   name: reel-studio
 spec:
-  version: 0.3.0
+  version: 0.3.1
   owner:
     team: reel-owner
   classification: internal
@@ -64,10 +64,10 @@ spec:
     - id: reviewer
       model:
         provider: openai
-        name: codex-default
+        name: gpt-6.2-sol
       instructions: >-
         Read and follow agents/reviewer.md.
-        Independent review by another model than the author. Open the sources, report blockers. Change nothing.
+        Independent review by another model than the author (Claude Sonnet if Codex cannot answer). Open the sources, report blockers. Change nothing.
   workflow:
     - id: route
       agent: router
