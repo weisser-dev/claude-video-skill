@@ -16,14 +16,16 @@ transcript. The videos are not part of this repository. No design, character or 
 
 ## Rules taken from that
 
-1. **The first word is spoken at 0.0 s.** No intro, no logo. The hook is a claim, not a question about the viewer.
-2. **160-210 words per minute.** Pauses only between sentences.
+1. **The first word is spoken at 0.0 s.** No intro, no logo. (The reels open with a claim. Our own videos open
+   with a situation the viewer can picture, see `agents/author.md`.)
+2. **160-210 words per minute.** Pauses only between sentences, there about half a second.
 3. **One sentence, one picture.** A new visual every 2-4 s; the picture shows the noun of the sentence.
 4. **Captions in the top fifth**, 1-4 words at a time, each word appears when it is spoken. One keyword is boxed.
 5. **One accent colour** on a dark, slightly textured background. pmkdev shows that a light one works too.
 6. **Numbers count** and land on the spoken number.
 7. **A recurring character** reacts to the text.
 8. **Honest catch near the end** ("The catch? ..."), then the call to action: comment a keyword, get the link.
+   We do neither: limits come before the verdict, and there is no comment bait.
 9. The bottom 20 % stays empty for the Instagram interface.
 
 Not checked: retention or reach of these reels, and which voice engine they used.

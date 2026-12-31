@@ -44,6 +44,9 @@ Text on the accent colour is drawn in `bg`, so check that both contrast well. Lo
 
 ## Pipeline: every reel goes through it
 
+**Every step has its instructions in `agents/<agent>.md`: read the file before you do that step** (`agents/README.md` lists
+them and says how the owner's notes become rules).
+
 Idea, router (which series, or in-between video), research agent of the series, script, **gate 1**, voice and picture,
 **gate 2** (Whisper hears every sentence), test viewer, the owner's review (approve or reject with notes), release in
 order. "Make a reel about ..." means this whole pipeline. With a Reel Studio running, hand the idea to it and do not
@@ -73,8 +76,9 @@ Keep the reports and note per step the time and the model. Nothing is published 
 
 ## Steps
 
-1. **Script.** Read `docs/templates.md`, then write 8-14 short sentences. The first one is the hook and starts at
-   0.0 s. One thought per sentence, no filler, an honest catch near the end, one clear next step last
+1. **Script.** Read `agents/author.md` and `docs/templates.md`, then write 8-14 short sentences. The first one is the hook,
+   a situation the viewer can picture, and starts at 0.0 s. One comparison carries the video, limits come before the
+   verdict, the date of the source check stands only in the caption, one clear next step last
    (for example repository, then "read the caption, paste the command"); no "comment a keyword" bait.
    Check every claim and number against a source. Show the text to the user before rendering a long video.
 2. **Episode file.** Copy `episodes/intro.en.json` to `local/episodes/<name>.json`. Per scene:
