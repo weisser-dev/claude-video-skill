@@ -109,7 +109,11 @@ def codex(prompt, images=(), search=False, minutes=20):
 
 def claude(prompt, images=(), search=False, minutes=20):
     """The same review by Claude, without any tool that writes. Returns (findings, model)."""
-    if not shutil.which("claude"):
+    for _ in range(60):  # an update of Claude Code takes the program away for a moment
+        if shutil.which("claude"):
+            break
+        time.sleep(10)
+    else:
         raise RuntimeError("claude CLI not found")
     with tempfile.TemporaryDirectory(prefix="gate-") as tmp:  # it can read this folder only
         names = []
@@ -122,7 +126,8 @@ def claude(prompt, images=(), search=False, minutes=20):
         r = subprocess.run(["claude", "-p", "--safe-mode", "--strict-mcp-config", "--no-session-persistence",
                             "--permission-mode", "dontAsk", "--tools", tools, "--allowedTools", tools, "--model", CLAUDE_MODEL,
                             "--output-format", "json", "--json-schema", json.dumps(REVIEW)],
-                           input=prompt, capture_output=True, text=True, timeout=minutes * 60, cwd=tmp)
+                           input=prompt, capture_output=True, text=True, timeout=minutes * 60, cwd=tmp,
+                           env={**os.environ, "DISABLE_AUTOUPDATER": "1"})
         try:
             answer = json.loads(r.stdout)
             findings = answer["structured_output"]["findings"]
