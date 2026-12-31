@@ -141,6 +141,9 @@ def review(gate, args, name, prompt, **kw):
 
 
 # ---- gate 1: script -------------------------------------------------------------------------------------------------
+CAPTION_MAX = 2200
+
+
 def script(args):
     gate = Gate("script")
     raw = Path(args.input).read_bytes()
@@ -163,6 +166,12 @@ def script(args):
         said = {t for s in scenes if s.get("visual") != "countdown" for t in tokens(re.sub(PRONOUN_ONE, " ", re.sub(MODEL_NAMES, " ", s["say"].replace("*", "")))) if t.isdigit()}
         missing = sorted(said - known_numbers - {str(time.localtime().tm_year)}, key=int)
         gate.check(f"{lang}: every spoken number has a claim", not missing, missing)
+        # What a video promises to find below it has to be there, and whole: TikTok and Instagram cut at 2200 characters.
+        caption = str((d.get("captions") or {}).get(lang) or "").strip()
+        gate.check(f"{lang}: caption fits every platform (at most {CAPTION_MAX} characters)", len(caption) <= CAPTION_MAX, f"{len(caption)} characters")
+        plain = lambda t: " ".join(re.sub(r"[*\"'\u201c\u201d\u201e\u00ab\u00bb]", "", t).split()).lower()
+        missing = [c for s in scenes if s.get("visual") == "install" and (c := str((s.get("data") or {}).get("command") or "")) and plain(c) not in plain(caption)]
+        gate.check(f"{lang}: the command on screen is in the caption, word for word", not missing, missing)
         first = scenes[0]["say"]
         gate.check(f"{lang}: hook in sentence 1", "*" in first and len(first.split()) <= 20, first)
         gate.check(f"{lang}: length in target {lo}-{hi} s", lo <= seconds(scenes) <= hi, f"about {seconds(scenes)} s")
@@ -176,7 +185,9 @@ or the hook are "minor" now.""" if earlier else ""
     review(gate, args, "second model: facts, hook, no invented model data", f"""You are the independent reviewer of a short video script before it is produced. You did not write it. Today is {time.strftime('%d %B %Y')}.
 Use web search. Open the sources. Check every spoken sentence, every on-screen text in "data" and every caption:
 is each claim, number, date and model name real and supported by a source? Is something misleading by omission? Does the
-first sentence work as a hook? Both languages must say the same.
+first sentence work as a hook? Both languages must say the same. If a sentence or an on-screen text promises something
+in the caption or description (a command, a prompt, a list, a model, a link), the caption must really contain it; a
+missing or different one is a blocker.
 severity "blocker": false, unsupported, invented or clearly misleading. "minor": everything else. If a page cannot be
 opened, try another reliable source; only if you find no support at all is it a blocker. No findings: empty list.
 A claim whose source is "{OWNER}" is the owner's own comparison or opinion: it needs no source and is no blocker, unless it
