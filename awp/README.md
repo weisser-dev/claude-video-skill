@@ -5,8 +5,8 @@ router, research, script, **gate 1**, voice and picture, **gate 2**, test viewer
 Check it with `npx @agenticworkflowprotocol/validator validate --strict awp/reel-studio.awp.yaml`.
 
 `reel-rejection.awp.yaml` describes what a rejection starts: a first step chooses between the whole pipeline and the
-short way, `reel-sound-fix.awp.yaml`, that only speaks the wrongly pronounced sentences again
-(`gate.py video ... --sound-only`).
+short way that only speaks the wrongly pronounced sentences again (`gate.py video ... --sound-only`). Its steps run
+by condition (`when`).
 
 ## The gates
 
