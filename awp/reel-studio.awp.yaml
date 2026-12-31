@@ -9,7 +9,7 @@ kind: Workflow
 metadata:
   name: reel-studio
 spec:
-  version: 0.3.1
+  version: 0.4.0
   owner:
     team: reel-owner
   classification: internal
@@ -88,7 +88,8 @@ spec:
     - id: check-script
       type: command
       dependsOn: [script]
-      command: python3 scripts/gate.py script "$DRAFT" --report "$REPORT"
+      # Findings are points for the owner's review (owner's decision); only a check that wrote no report fails.
+      command: python3 scripts/gate.py script "$DRAFT" --report "$REPORT"; test -f "$REPORT"
       env:
         DRAFT: audit/draft.json
         REPORT: audit/gate1.json
@@ -106,14 +107,13 @@ spec:
     - id: check-video
       type: command
       dependsOn: [render]
-      command: .tts/kokoro/bin/python scripts/gate.py video "$EPISODE" "$VOICE" --report "$REPORT"
+      command: .tts/kokoro/bin/python scripts/gate.py video "$EPISODE" "$VOICE" --report "$REPORT"; test -f "$REPORT"
       env:
         EPISODE: episode-id
         VOICE: voice-id
         REPORT: audit/gate2.json
       timeout: 1h
-    # Below 20 of 100: written anew. 20 to 60: weak scenes fixed. Above 60: to the owner. At most 3 attempts, then the
-    # owner decides. The loop back is done by the studio; a manifest has no edges backwards.
+    # Its score and weak scenes are shown to the owner. Nothing is rewritten on its own.
     - id: test-viewer
       agent: viewer
       dependsOn: [check-video]
@@ -127,7 +127,7 @@ spec:
         approvers:
           - role: owner
         onTimeout: reject
-        message: Listen to the whole video and approve or reject it. Notes of a rejection go into the next version.
+        message: Listen to the whole video, look at the listed findings, then approve, reject, or have single sentences spoken again.
     - id: release
       type: command
       dependsOn: [owner-approval]
