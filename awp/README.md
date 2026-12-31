@@ -8,6 +8,9 @@ Check it with `npx @agenticworkflowprotocol/validator validate --strict awp/reel
 short way that only speaks the wrongly pronounced sentences again (`gate.py video ... --sound-only`). Its steps run
 by condition (`when`).
 
+`skill-of-the-week.awp.yaml` describes the recipe behind the weekly skill suggestion: facts checked by a program first, the
+model judges only what a program cannot, the owner chooses.
+
 ## The gates
 
 `scripts/gate.py` exits with 0 (passed), 1 (failed) or 2 (could not run). Anything but 0 stops the run and the report
