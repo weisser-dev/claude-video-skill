@@ -17,7 +17,6 @@ spec:
   triggers:
     - type: manual
   budget:
-    maxCostUsd: 0.01
     maxDuration: 1h
     resources:
       maxConcurrency: 1

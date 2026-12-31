@@ -20,10 +20,8 @@ spec:
       type: string
       required: true
       description: Title or idea of the video.
-  # "No extra cost" cannot be written as 0: every budget limit must be positive (spec 5.7). Only subscriptions that
-  # are already paid and local models are used; no API with per-use billing is configured.
+  # No cost limit (owner's decision). The studio records time, runs and list price per video, for looking at.
   budget:
-    maxCostUsd: 0.01
     maxDuration: 8h
     resources:
       maxConcurrency: 1

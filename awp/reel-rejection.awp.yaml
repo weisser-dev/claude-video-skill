@@ -28,7 +28,6 @@ spec:
       required: true
       description: What the owner did not like, in general and per scene.
   budget:
-    maxCostUsd: 0.01
     maxDuration: 8h
     resources:
       maxConcurrency: 1
