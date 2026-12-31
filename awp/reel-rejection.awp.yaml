@@ -1,0 +1,86 @@
+# What happens when the owner rejects a finished reel: one step decides how much has to be made again.
+#
+# This manifest DESCRIBES the flow. No AWP runtime executes it: Reel Studio does (studio job "voice" for the short
+# way, the reel-studio pipeline for the long one). A rejection marked as final runs neither.
+#
+# AWP v1 has no conditional steps: "make-again" starts one of two workflows, after the route of the first step:
+#   full   reel-studio.awp.yaml from "script" on, with the owner's notes in the script
+#   voice  reel-sound-fix.awp.yaml
+# The owner can set the route in the dialog; a doubt always means "full".
+apiVersion: awp.agenticworkflowprotocol.org/v1
+kind: Workflow
+metadata:
+  name: reel-rejection
+spec:
+  version: 0.1.0
+  owner:
+    team: reel-owner
+  classification: internal
+  risk:
+    level: medium
+  inputs:
+    - name: video
+      type: string
+      required: true
+      description: Id of the rejected video.
+    - name: notes
+      type: string
+      required: true
+      description: What the owner did not like, in general and per scene.
+  budget:
+    maxCostUsd: 0.01
+    maxDuration: 8h
+    resources:
+      maxConcurrency: 1
+  agents:
+    - id: triage
+      model:
+        provider: anthropic
+        name: claude
+      instructions: >-
+        Decide whether only the pronunciation of the voice has to change. "voice" if every wish is about how words
+        sound: give a respelled "tts" per affected sentence, the visible text stays. Anything else, or any doubt: "full".
+    - id: author
+      model:
+        provider: anthropic
+        name: claude
+      instructions: >-
+        Read and follow agents/author.md. Change what the notes ask for in all languages and keep the rest.
+  workflow:
+    - id: triage
+      agent: triage
+      task: "Choose the way for video ${{ inputs.video }} with the notes: ${{ inputs.notes }}"
+      outputs:
+        - name: route
+    - id: make-again
+      type: command
+      dependsOn: [triage]
+      command: echo "start reel-studio (route full) or reel-sound-fix (route voice)"
+      env:
+        ROUTE: full-or-voice
+  permissions:
+    default: deny
+    tools:
+      shell.execute:
+        allow: true
+      external.communication:
+        allow: false
+      git.forcePush:
+        allow: false
+  approval:
+    requiredFor:
+      - git.push
+      - external.communication
+    approvers:
+      - role: owner
+    onTimeout: reject
+  policies:
+    git:
+      push: requireApproval
+      forcePush: deny
+      merge: deny
+    production:
+      deploy: deny
+  audit:
+    enabled: true
+    payload: metadata
