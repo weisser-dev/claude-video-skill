@@ -22,7 +22,15 @@ NUMBER_WORDS = {w: str(n) for n, w in [
     (1, "eins"), (1, "one"), (2, "zwei"), (3, "drei"), (4, "vier"), (5, "fünf"), (6, "sechs"), (7, "sieben"), (8, "acht"), (9, "neun"), (10, "zehn"),
     (20, "zwanzig"), (30, "dreißig"), (40, "vierzig"), (50, "fünfzig"), (100, "hundert"), (2, "two"), (3, "three"),
     (4, "four"), (5, "five"), (6, "six"), (7, "seven"), (8, "eight"), (9, "nine"), (10, "ten"), (20, "twenty"),
-    (30, "thirty"), (40, "forty"), (50, "fifty"), (100, "hundred")]}
+    (30, "thirty"), (40, "forty"), (50, "fifty"), (100, "hundred"), (11, "elf"), (12, "zwölf"), (13, "dreizehn"), (14, "vierzehn"),
+    (15, "fünfzehn"), (16, "sechzehn"), (17, "siebzehn"), (18, "achtzehn"), (19, "neunzehn"), (60, "sechzig"), (70, "siebzig"),
+    (80, "achtzig"), (90, "neunzig"), (11, "eleven"), (12, "twelve"), (13, "thirteen"), (14, "fourteen"), (15, "fifteen"),
+    (16, "sixteen"), (17, "seventeen"), (18, "eighteen"), (19, "nineteen"), (60, "sixty"), (70, "seventy"), (80, "eighty"), (90, "ninety")]}
+# "einundzwanzig" and the like.
+NUMBER_WORDS.update({f"{u}und{t}": str(n * 10 + i) for n, t in enumerate("zwanzig dreißig vierzig fünfzig sechzig siebzig achtzig neunzig".split(), 2)
+                     for i, u in enumerate("ein zwei drei vier fünf sechs sieben acht neun".split(), 1)})
+# "Folge sieben" or "episode 12" counts our own videos and needs no source.
+EPISODE = r"(?i)\b(?:folge|episode)\s+\*?[\wäöüß]+(?:[- ](?:one|two|three|four|five|six|seven|eight|nine)\b)?\*?"
 
 
 class Gate:
@@ -46,7 +54,15 @@ def tokens(text):
     # Whisper writes "54%" where the script says "54 percent" or "54 Prozent".
     text = text.lower().replace("*", "").replace("%", " percent ").replace("prozent", "percent")
     # "null" and "zero" are written as "0".
-    return ["0" if t in ("null", "zero") else NUMBER_WORDS.get(t, t) for t in re.findall(r"[a-zäöüß]+|\d+", text)]
+    out = []
+    for t in re.findall(r"[a-zäöüß]+|\d+", text):
+        t = "0" if t in ("null", "zero") else NUMBER_WORDS.get(t, t)
+        # "twenty-one" and Whisper's "20 1" are 21.
+        if out and re.fullmatch(r"[2-9]0", out[-1]) and re.fullmatch(r"[1-9]", t):
+            out[-1] = out[-1][0] + t
+        else:
+            out.append(t)
+    return out
 
 
 def sound(text):
@@ -60,9 +76,10 @@ def seconds(scenes):
 
 
 REVIEW = {"type": "object", "additionalProperties": False, "required": ["findings"], "properties": {"findings": {
-    "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["severity", "where", "problem"],
+    "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["severity", "where", "problem", "short"],
                                "properties": {"severity": {"type": "string", "enum": ["blocker", "minor"]},
-                                              "where": {"type": "string"}, "problem": {"type": "string"}}}}}}
+                                              "where": {"type": "string"}, "problem": {"type": "string"},
+                                              "short": {"type": "string", "description": "The problem in one short, plain German sentence for the owner: no jargon, no links."}}}}}}
 
 
 # "the next one" counts nothing; "one million" or "one percent" does.
@@ -163,7 +180,7 @@ def script(args):
         missing = [n for n in names if squash(n) not in known_names]
         gate.check(f"{lang}: every model name has a claim", not missing, missing)
         # Numbers in what is said. The year of the recap itself needs no source.
-        said = {t for s in scenes if s.get("visual") != "countdown" for t in tokens(re.sub(PRONOUN_ONE, " ", re.sub(MODEL_NAMES, " ", s["say"].replace("*", "")))) if t.isdigit()}
+        said = {t for s in scenes if s.get("visual") != "countdown" for t in tokens(re.sub(PRONOUN_ONE, " ", re.sub(MODEL_NAMES, " ", re.sub(EPISODE, " ", s["say"].replace("*", ""))))) if t.isdigit()}
         missing = sorted(said - known_numbers - {str(time.localtime().tm_year)}, key=int)
         gate.check(f"{lang}: every spoken number has a claim", not missing, missing)
         # What a video promises to find below it has to be there, and whole: TikTok and Instagram cut at 2200 characters.
