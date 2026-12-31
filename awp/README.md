@@ -12,7 +12,7 @@ says why.
 | | Gate 1, script | Gate 2, finished video |
 | --- | --- | --- |
 | Checked by code | a source link per claim; every model name and spoken number appears in a claim; first sentence short with a keyword; length in target | 1080x1920, 30 fps, sound, -14 LUFS; colours equal the theme; Whisper hears every scene without a wrong word; top, bottom and sides free |
-| Checked by a second model (Codex CLI) | opens the sources: unsupported, invented or misleading claims; the hook | one still per scene: captions readable, nothing cut off, picture fits the sentence |
+| Checked by a second model (Codex CLI, else Claude Sonnet) | opens the sources: unsupported, invented or misleading claims; the hook | one still per scene: captions readable, nothing cut off, picture fits the sentence |
 
 Without the second model a gate fails. `--self-review` lets it pass and writes "SELF-CHECK ONLY" into the report.
 `awp/heard-aliases.json` lists spellings Whisper uses for names (per language, `{"Qwen": ["Quen"]}`). Every use is

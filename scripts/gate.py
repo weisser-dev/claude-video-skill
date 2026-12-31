@@ -5,11 +5,12 @@
   gate.py video <episode> <voice> --report <out.json>             gate 2, after the render (run with .tts/kokoro/bin/python)
 
 <draft.json>: {"episodes": {lang: [scene]}, "claims": [{"claim","source"}], "captions": {}, "target": [min_s, max_s]}
-Both gates ask a second model (Codex CLI) to review. It must not be the model that wrote the script; name the author
-with --author. Without Codex a gate fails, unless --self-review is given, and then the report says so.
+Both gates ask a second model to review: Codex CLI (GATE_CODEX_MODEL), and if it cannot answer, for example at its usage
+limit, a Claude model (GATE_CLAUDE_MODEL) other than the author's. The report names who reviewed. Name the author with
+--author. Without any of them a gate fails, unless --self-review is given, and then the report says so.
 Known spellings Whisper uses for names are in awp/heard-aliases.json; every use of one is listed in the report.
 """
-import argparse, hashlib, json, re, shutil, subprocess, sys, tempfile, time
+import argparse, hashlib, json, re, shutil, subprocess, sys, tempfile, time, os
 from difflib import SequenceMatcher
 from pathlib import Path
 
@@ -64,6 +65,10 @@ REVIEW = {"type": "object", "additionalProperties": False, "required": ["finding
                                               "where": {"type": "string"}, "problem": {"type": "string"}}}}}}
 
 
+CODEX_MODEL = os.environ.get("GATE_CODEX_MODEL", "gpt-6.2-sol")  # good enough for a review, far below the largest one
+CLAUDE_MODEL = os.environ.get("GATE_CLAUDE_MODEL", "sonnet")  # the studio writes with opus
+
+
 def codex(prompt, images=(), search=False, minutes=20):
     """One read-only Codex run with a fixed answer format. Returns (findings, model)."""
     if not shutil.which("codex"):
@@ -72,7 +77,7 @@ def codex(prompt, images=(), search=False, minutes=20):
         schema, out = Path(tmp) / "schema.json", Path(tmp) / "answer.json"
         schema.write_text(json.dumps(REVIEW))
         cmd = ["codex", *(["--search"] if search else []), "exec", "--skip-git-repo-check", "--ephemeral",
-               "-s", "read-only", "-C", tmp, "--output-schema", str(schema), "-o", str(out)]
+               "-s", "read-only", "-C", tmp, "-m", CODEX_MODEL, "--output-schema", str(schema), "-o", str(out)]
         for image in images:
             cmd += ["-i", str(image)]
         r = subprocess.run(cmd + ["-"], input=prompt, capture_output=True, text=True, timeout=minutes * 60)
@@ -82,9 +87,43 @@ def codex(prompt, images=(), search=False, minutes=20):
         return json.loads(out.read_text())["findings"], model.group(1) if model else "codex default model"
 
 
+def claude(prompt, images=(), search=False, minutes=20):
+    """The same review by Claude, without any tool that writes. Returns (findings, model)."""
+    if not shutil.which("claude"):
+        raise RuntimeError("claude CLI not found")
+    with tempfile.TemporaryDirectory(prefix="gate-") as tmp:  # it can read this folder only
+        names = []
+        for i, image in enumerate(images):
+            names.append(f"{i:02d}-{Path(image).name}")
+            shutil.copy(image, Path(tmp) / names[-1])
+        if names:
+            prompt += "\n\nOpen every one of these pictures in the current folder with the Read tool, in this order: " + ", ".join(names)
+        tools = ",".join([*(["WebSearch", "WebFetch"] if search else []), *(["Read"] if names else [])])
+        r = subprocess.run(["claude", "-p", "--safe-mode", "--strict-mcp-config", "--no-session-persistence",
+                            "--permission-mode", "dontAsk", "--tools", tools, "--allowedTools", tools, "--model", CLAUDE_MODEL,
+                            "--output-format", "json", "--json-schema", json.dumps(REVIEW)],
+                           input=prompt, capture_output=True, text=True, timeout=minutes * 60, cwd=tmp)
+        try:
+            answer = json.loads(r.stdout)
+            findings = answer["structured_output"]["findings"]
+        except (ValueError, KeyError, TypeError):
+            raise RuntimeError(f"claude failed: {(r.stderr or r.stdout)[-600:]}")
+        return findings, f"claude {CLAUDE_MODEL} (fallback, same vendor as the author)"
+
+
+def second_model(prompt, **kw):
+    failed = []
+    for ask in (codex, claude):
+        try:
+            return (*ask(prompt, **kw), failed)
+        except Exception as e:
+            failed.append(str(e)[:300])
+    raise RuntimeError(" | ".join(failed))
+
+
 def review(gate, args, name, prompt, **kw):
     try:
-        findings, model = codex(prompt, **kw)
+        findings, model, failed = second_model(prompt, **kw)
     except Exception as e:  # no second model, no pass
         if args.self_review:
             gate.report.setdefault("reviews", []).append({"name": name, "reviewer": "none: SELF-CHECK ONLY", "why": str(e)[:300]})
@@ -92,7 +131,8 @@ def review(gate, args, name, prompt, **kw):
             return
         gate.check(name, False, f"no second model available: {str(e)[:400]}")
         gate.done(args.report, 2)
-    gate.report.setdefault("reviews", []).append({"name": name, "reviewer": model, "author": args.author, "findings": findings})
+    gate.report.setdefault("reviews", []).append({"name": name, "reviewer": model, "author": args.author, "findings": findings,
+                                               **({"why not codex": failed} if failed else {})})
     blockers = [f"{f['where']}: {f['problem']}" for f in findings if f["severity"] == "blocker"]
     gate.check(name, not blockers, " | ".join(blockers))
 
