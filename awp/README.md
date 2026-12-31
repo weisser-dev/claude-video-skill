@@ -56,7 +56,7 @@ researcher, author, reviewer (its own fact check), storyboard and viewer into th
 
 - No AWP runtime runs it. It describes; the code above and the caller enforce.
 - Command steps must run isolated to be conformant (spec 5.6.2). Here they run on the host, so no conformance is claimed.
-- A budget of zero cannot be written (every limit is positive), so "no extra cost" is a comment and a rule.
+- No cost limit is set: the studio records what each job took and shows it per video, nothing is stopped by it.
 - `maxRetries` has the documented default 0, but the schema rejects writing 0.
 - "Do not take the graphics card from a VM or a game" is not expressible; `local/gpu-run.sh` enforces it.
 - An approval step says who decides. It cannot make sure that the approver listened to the video.
