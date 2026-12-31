@@ -26,6 +26,11 @@
    "croc",
    "groc",
    "krok"
+  ],
+  "RAG": [
+   "rek",
+   "räk",
+   "rec"
   ]
  },
  "en": {
@@ -58,6 +63,9 @@
   ],
   "DeepSeek": [
    "deepseq"
+  ],
+  "agentic": [
+   "a genetic"
   ]
  }
 }
