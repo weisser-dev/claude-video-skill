@@ -14,9 +14,11 @@ export HF_HOME=$PWD/.tts/hf
 export TTS_RUN="$$-$(date +%s)"
 gpu() { [ "$engine" = qwen-clone ] && [ -x .tts/qwen-gpu/bin/python ] && [ -x local/gpu-run.sh ] &&
   GPU_FREE=6500 TTS_DEVICE=cuda:0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True local/gpu-run.sh .tts/qwen-gpu/bin/python -W ignore tts/synth.py "$engine" "$voice" "$file"; }
-gpu || tts/run.sh ".tts/${engine%%-*}/bin/python" -W ignore tts/synth.py "$engine" "$voice" "$file"
+# local/remote.sh may let another machine do a part; it exits with an error when that is not possible.
+remote() { [ -x local/remote.sh ] && local/remote.sh "$@"; }
+gpu || { [ "$engine" = qwen-clone ] && remote voice "$engine" "$voice" "$file"; } || tts/run.sh ".tts/${engine%%-*}/bin/python" -W ignore tts/synth.py "$engine" "$voice" "$file"
 TTS_MEM=2G tts/run.sh .tts/kokoro/bin/python -W ignore tts/assemble.py "$ep" "$voice"
-TTS_MEM=4G tts/run.sh npx remotion render src/index.ts Reel "out/$name.raw.mp4" --props="out/props/$name.json" \
+remote render "$name" || TTS_MEM=4G tts/run.sh npx remotion render src/index.ts Reel "out/$name.raw.mp4" --props="out/props/$name.json" \
   --codec=h264 --crf=18 --pixel-format=yuv420p --color-space=bt709 --concurrency=4 --log=error
 # Reels are mastered around -14 LUFS; the picture is copied unchanged.
 .tts/ffmpeg -v error -y -i "out/$name.raw.mp4" -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 \
