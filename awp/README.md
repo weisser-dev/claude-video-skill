@@ -13,6 +13,10 @@ model judges only what a program cannot, the owner chooses.
 
 ## The gates
 
+In Reel Studio the gates block nothing: the video is always finished, their findings are listed in the owner's review
+(before that, the script gate's findings get two automatic rewrites). Only a gate that could not run stops a video.
+The exit codes below are what `gate.py` itself returns.
+
 `scripts/gate.py` exits with 0 (passed), 1 (failed) or 2 (could not run). Anything but 0 stops the run and the report
 says why.
 
@@ -47,7 +51,6 @@ researcher, author, reviewer (its own fact check), storyboard and viewer into th
 | | Where | Limit |
 | --- | --- | --- |
 | Wrong scenes are spoken again with another seed, twice at most | studio `render` | only if Whisper is the only failure |
-| Test viewer thresholds and 3 attempts | studio `flow.mjs` | a model's score, not a measure of quality |
 | Release order per series and channel, 2 in-between videos a day | studio `flow.mjs` | posts made outside the studio are unknown to it |
 | Rejecting needs a note; notes reach later writers | studio | the writer is asked to follow them, nothing proves it did |
 | Voices and theme equal for all series | gate 2 (theme), voice settings | |
