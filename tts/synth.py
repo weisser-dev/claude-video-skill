@@ -90,6 +90,30 @@ def fast_on_cpu(model):
     model.speech_tokenizer.model.float()
 
 
+def fit_small_card(tts, device):
+    """Put a Qwen3-TTS model on a card with 4 GB, computing exactly as on a large one.
+
+    The word table (1.2 GB) stays in main memory: it is only looked up, a few rows per sentence.
+    """
+    import torch
+
+    class HostEmbedding(torch.nn.Module):
+        def __init__(self, table):
+            super().__init__()
+            self.table = [table]  # in a list, so that .to(device) does not find it
+
+        def forward(self, ids):
+            return self.table[0](ids.cpu()).to(ids.device)
+
+    inner = tts.model.talker.model
+    inner.text_embedding = HostEmbedding(inner.text_embedding)
+    tts.model.to(device)
+    tts.device = torch.device(device)
+    # The audio decoder is not part of the module tree.
+    tts.model.speech_tokenizer.model.to(device)
+    tts.model.speech_tokenizer.device = tts.device
+
+
 def load(engine, cfg):
     """Return f(text, lang, voice_cfg, episode_id) -> (samples, sample_rate)."""
     if engine == "kokoro":
@@ -130,9 +154,12 @@ def load(engine, cfg):
     if engine == "qwen-clone":
         import torch
         from qwen_tts import Qwen3TTSModel
-        # The small model fits into memory as float32, so it needs no tricks.
+        # The small model fits into memory as float32, so it needs no tricks. Only a card with 4 GB does (TTS_SMALL_CARD=1).
+        device, small = os.environ.get("TTS_DEVICE", "cpu"), os.environ.get("TTS_SMALL_CARD") == "1"
         model = Qwen3TTSModel.from_pretrained(
-            "Qwen/Qwen3-TTS-12Hz-0.6B-Base", device_map=os.environ.get("TTS_DEVICE", "cpu"), dtype=torch.float32)
+            "Qwen/Qwen3-TTS-12Hz-0.6B-Base", device_map="cpu" if small else device, dtype=torch.float32)
+        if small:
+            fit_small_card(model, device)
         prompts = {}
 
         def clone(text, lang, v, ep):
@@ -225,7 +252,7 @@ def main():
                 text = re.sub(rf"\b{re.escape(word)}\b", spelling, text)
             if v.get("takes"):
                 # Several takes per scene, assemble.py keeps the best one.
-                if engine == "qwen-clone" and os.environ.get("TTS_DEVICE", "cpu") != "cpu":
+                if engine == "qwen-clone" and os.environ.get("TTS_DEVICE", "cpu") != "cpu" and os.environ.get("TTS_SMALL_CARD") != "1":
                     wavs, sr = generate([text] * v["takes"], ep["lang"], {**v, "seed": v["seed"] + offset}, ep["id"])
                     for n, wav in enumerate(wavs):
                         save(out / names[n], wav, sr, v)
@@ -233,6 +260,9 @@ def main():
                 for take in range(v["seed"], v["seed"] + v["takes"]):
                     wav, sr = generate(text, ep["lang"], {**v, "seed": take + offset}, ep["id"])
                     save(out / f"{i}.take{take}.wav", wav, sr, v)
+                    if os.environ.get("TTS_SMALL_CARD") == "1":
+                        import torch
+                        torch.cuda.empty_cache()  # the next take needs other sizes, and the card is nearly full
                 continue
             # Sampling models sometimes ramble or stop early: retry with the next seed.
             for attempt in range(4):
