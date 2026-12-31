@@ -21,6 +21,9 @@
   ],
   "DeepSeek": [
    "diepsik"
+  ],
+  "Grok": [
+   "croc"
   ]
  },
  "en": {
@@ -47,6 +50,9 @@
   ],
   "Kimi": [
    "kimmy"
+  ],
+  "Grok": [
+   "groc"
   ]
  }
 }
