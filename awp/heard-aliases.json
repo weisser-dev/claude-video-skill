@@ -53,6 +53,9 @@
   ],
   "Grok": [
    "groc"
+  ],
+  "DeepSeek": [
+   "deepseq"
   ]
  }
 }

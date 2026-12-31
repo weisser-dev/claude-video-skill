@@ -44,7 +44,8 @@ class Gate:
 def tokens(text):
     # Whisper writes "54%" where the script says "54 percent" or "54 Prozent".
     text = text.lower().replace("*", "").replace("%", " percent ").replace("prozent", "percent")
-    return [NUMBER_WORDS.get(t, t) for t in re.findall(r"[a-zäöüß]+|\d+", text)]
+    # "null" and "zero" are written as "0".
+    return ["0" if t in ("null", "zero") else NUMBER_WORDS.get(t, t) for t in re.findall(r"[a-zäöüß]+|\d+", text)]
 
 
 def sound(text):
