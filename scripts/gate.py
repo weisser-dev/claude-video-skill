@@ -202,7 +202,7 @@ def video(args):
     shots.mkdir(parents=True, exist_ok=True)
     unsafe = []
     for i, scene in enumerate(props["scenes"]):
-        at = scene["end"] - 0.07  # the last caption word has fully appeared
+        at = max(scene["start"], scene["end"] - 0.35)  # later the captions of the next sentence already fade in
         frame = shots / f"{i:02d}.png"
         subprocess.run([FFMPEG, "-v", "error", "-y", "-ss", f"{at:.3f}", "-i", str(mp4), "-frames:v", "1", str(frame)], check=True)
         gray = subprocess.run([FFMPEG, "-v", "error", "-i", str(frame), "-f", "rawvideo", "-pix_fmt", "gray", "-"],
