@@ -38,7 +38,7 @@ const Hook: React.FC<VisualProps> = ({ accent, mouth }) => {
 const Counter: React.FC<VisualProps> = ({ accent, mouth, frames, lang, cues, data }) => {
   const f = useCurrentFrame();
   const from = Number(data.from ?? 99), to = Number(data.to ?? 0);
-  const land = cues[0] ?? Math.round(Math.min(frames * 0.62, 38));
+  const land = Math.max(4, cues[0] ?? Math.round(Math.min(frames * 0.62, 38))); // a keyword in the first frames must not break the count
   const n = Math.round(interpolate(f, [3, land], [from, to], { ...clamp, easing: Easing.out(Easing.cubic) }));
   const hit = spring({ frame: f - land, fps: FPS, config: { damping: 9, stiffness: 220 } });
   const done = f >= land;
