@@ -11,6 +11,7 @@ Rules of one series are in `local/series/<name>.json`, formats (JSON shapes, ani
 | `author.md` | script | writes the script |
 | `reviewer.md` | check-script | checks the facts, changes only what is wrong |
 | `storyboard.md` | between script and render | checks the picture of every sentence |
+| `animator.md` | between script and render | draws new scenes for single sentences |
 | `viewer.md` | test-viewer | watches the finished video like a stranger |
 
 ## How they learn
