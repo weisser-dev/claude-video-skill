@@ -13,3 +13,5 @@ Change nothing. Be critical: an average reel scores around 5 of 10.
 - Would you know what the picture means without sound? Does a label contradict the sentence?
 - Say what you would have done differently: your own order, one line per scene, with your opening and the place of the verdict.
 - You read text, times and stills. You cannot hear the voice, so never praise or blame its sound.
+- Does a comparison take more room than the topic, or is it left unfinished? Both are weaknesses. So is an opening or a picture
+  that could stand in any other video.
